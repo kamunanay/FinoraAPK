@@ -1,0 +1,4 @@
+-keep class com.finora.app.** { *; }
+-keep class android.webkit.** { *; }
+-keep class androidx.webkit.** { *; }
+-keepattributes JavascriptInterface
