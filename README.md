@@ -1,83 +1,72 @@
 # Finora
 
-Aplikasi catatan keuangan pribadi. Dibuat karena males buka Excel tiap mau nyatet pengeluaran.
+Aplikasi pencatat keuangan pribadi untuk Android. Dibangun sebagai PWA lalu dibungkus jadi APK menggunakan WebView.
 
-Web-nya di [kamunanay.github.io/Finora](https://kamunanay.github.io/Finora/), APK-nya di tab [Releases](../../releases).
-
----
-
-## Kenapa bikin ini
-
-Awalnya cuma iseng bikin web app buat nyatet jajan harian. Lama-lama kepikiran buat bungkus jadi APK biar bisa dibuka kayak aplikasi biasa, bukan buka browser dulu. Sekalian belajar bikin WebView wrapper + GitHub Actions.
-
-Kalau ada yang kepake, silakan. Kalau nemu bug, kabarin aja.
+Web app: https://kamunanay.github.io/Finora/
+APK: unduh dari tab [Releases](../../releases)
 
 ---
 
 ## Fitur
 
-Yang udah jalan:
-
-- Catat pemasukan & pengeluaran, ada kategori + catatan
-- Bisa punya beberapa akun (misal: pribadi, usaha, tabungan)
-- Target tabungan dengan progress bar
-- Anggaran bulanan
-- Statistik pengeluaran per kategori + arus kas 7 hari terakhir
-- Kalender buat lihat transaksi per tanggal
-- Export JSON (backup) dan CSV (buat Excel)
-
-Yang agak "wah":
-
-- **Scan struk pake kamera**. Foto struk belanja atau slip gaji, nanti otomatis keisi nominal + catatan + kategorinya. Ini pake OCR.space di belakang layar.
-- **Tema ada 10**, dari terang sampe item. Bisa ganti font juga.
-- **Dark mode** ikut settingan Android.
-- **Fullscreen**. Status bar transparan, konten sampe ke pinggir layar.
+- Catat pemasukan dan pengeluaran dengan kategori dan catatan
+- Multi akun (pribadi, usaha, tabungan, dll)
+- Target tabungan dengan progress bar dan riwayat setoran
+- Anggaran bulanan per kategori
+- Statistik pengeluaran dan arus kas 7 hari terakhir
+- Kalender transaksi harian
+- Scan struk via kamera atau upload gambar (OCR)
+- Export data ke JSON dan CSV
+- 10 tema warna, 5 pilihan font
+- Dark mode mengikuti sistem Android
+- Fullscreen edge-to-edge, adaptif terhadap notch
+- Adaptive icon (mengikuti bentuk launcher HP)
 
 ---
 
-## Yang belum / catatan
-
-- Data cuma disimpan di HP (localStorage). Kalau clear data app atau uninstall, data ilang. Makanya ada tombol Export JSON — pake itu buat backup.
-- Scan struk butuh internet (karena manggil OCR.space). Kalau offline, input manual aja.
-- OCR kadang salah baca angka. Selalu cek ulang nominal sebelum simpan.
-- Belum ada sync antar device. Rencana nanti kalau sempet.
-- Belum ada login. Ini emang sengaja — biar simpel dan data tetep di tangan user.
-
----
-
-## Install APK
-
-Belum ada di Play Store. Install manual:
+## Cara Install
 
 1. Buka tab [Releases](../../releases)
-2. Download `app-debug.apk`
-3. Di HP: Settings → Security → **Install unknown apps** → izinin buat File Manager atau Chrome
-4. Tap file APK-nya → Install
-5. Buka app-nya
+2. Unduh file `app-debug.apk`
+3. Di HP: Settings → Security → izinkan "Install unknown apps" untuk File Manager atau browser
+4. Buka file APK → Install
 
-Butuh Android 7 ke atas. Kalau HP-nya Android 8+, icon app bakal otomatis ikut bentuk launcher HP (bulat, kotak tumpul, dll — namanya adaptive icon).
-
----
-
-## Yang dipake buat bikin ini
-
-- **HTML + CSS + vanilla JS** buat web-nya. Gak pake framework biar enteng.
-- **Cloudflare Worker** buat proxy OCR.space, sekaligus rotasi API key biar gak gampang kena limit.
-- **OCR.space** sebagai OCR engine (gratisan, 25rb request/bulan per key).
-- **Android WebView** buat wrapper APK-nya.
-- **GitHub Actions** buat build APK otomatis tiap push ke `main`.
+Minimal Android 7.0 (API 24).
 
 ---
 
-## Build sendiri
+## Yang Perlu Diketahui
 
-Kalau mau modif atau build ulang:
+- Semua data disimpan di perangkat (localStorage). Tidak ada server database.
+- Menghapus data aplikasi atau uninstall akan menghilangkan semua data. Gunakan fitur Export JSON untuk backup.
+- Scan struk membutuhkan koneksi internet karena memanggil OCR.space API.
+- Hasil OCR bisa keliru membaca angka. Selalu periksa nominal sebelum menyimpan.
+- Belum ada sinkronisasi antar perangkat.
+- Belum ada login. Ini disengaja agar data tetap lokal.
+
+---
+
+## Teknologi
+
+| Komponen | Keterangan |
+|----------|------------|
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Storage | localStorage dengan signature verifikasi |
+| OCR Proxy | Cloudflare Worker |
+| OCR Engine | OCR.space API |
+| Wrapper | Android WebView |
+| Build | Gradle + GitHub Actions |
+
+---
+
+## Build Sendiri
+
+Prasyarat: Git, Python 3.8+, akun GitHub.
 
 ```bash
 git clone https://github.com/kamunanay/FinoraAPK.git
 cd FinoraAPK
 
-# butuh Python + Pillow buat generate ikon
 pip install pillow
 python make_icons.py
 python add_adaptive_icons.py
