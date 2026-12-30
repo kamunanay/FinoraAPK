@@ -90,5 +90,3 @@ Minimal Android 7.0. Adaptive icon butuh Android 8+, dark mode otomatis butuh An
 | OCR engine | OCR.space API |
 | Wrapper | Android WebView |
 | Build | Gradle + GitHub Actions |
-
-Alurnya:
