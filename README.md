@@ -1,66 +1,94 @@
 <div align="center">
 
-<img src="icon.png" alt="Finora Logo" width="120" height="120"/>
+<img src="icon.png" alt="Finora" width="120" height="120"/>
 
 # Finora
 
 **Catat keuangan, raih target.**
 
-Aplikasi keuangan pribadi berbasis web (PWA) yang dibungkus jadi APK Android native dengan WebView, fullscreen edge-to-edge, splash screen, dark mode otomatis, dan OCR struk via kamera.
+PWA keuangan pribadi yang dibungkus jadi APK Android pakai WebView.
 
-[![Build Finora APK](https://github.com/kamunanay/FinoraAPK/actions/workflows/build.yml/badge.svg)](https://github.com/kamunanay/FinoraAPK/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Build](https://github.com/kamunanay/FinoraAPK/actions/workflows/build.yml/badge.svg)](https://github.com/kamunanay/FinoraAPK/actions/workflows/build.yml)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-green.svg)](https://developer.android.com)
 [![Web](https://img.shields.io/badge/Web-PWA-007aff.svg)](https://kamunanay.github.io/Finora/)
 
-[🌐 Coba Web App](https://kamunanay.github.io/Finora/) · [📦 Download APK](https://github.com/kamunanay/FinoraAPK/releases) · [🐛 Report Bug](https://github.com/kamunanay/FinoraAPK/issues)
+[Web App](https://kamunanay.github.io/Finora/) · [Download APK](../../releases) · [Issues](../../issues)
 
 </div>
 
 ---
 
-## ✨ Fitur
+## Tentang
 
-### 📊 Keuangan
-- **Catat transaksi** — pemasukan & pengeluaran dengan kategori dan catatan
-- **Multi akun** — kelola beberapa akun (pribadi, keluarga, bisnis) dalam satu app
-- **Target tabungan** — buat target dengan tenggat, setor berkala, lihat progres
-- **Anggaran bulanan** — batas pengeluaran per bulan dengan progress bar
-- **Statistik** — grafik pengeluaran per kategori & arus kas 7 hari terakhir
-- **Kalender** — lihat transaksi per tanggal seperti buku kas harian
-- **Multi mata uang** — format Rupiah dengan pemisah ribuan
+Awalnya cuma web app buat nyatet pengeluaran harian. Lama-lama pengen bisa dibuka tanpa buka browser dulu, jadi dibungkus jadi APK. Sekalian belajar bikin WebView wrapper sama GitHub Actions.
 
-### 📷 Scan Struk (OCR)
-- **Scan kamera langsung** — arahkan kamera ke struk belanja / slip gaji
-- **Upload gambar** — pilih dari galeri / screenshot
-- **Auto-fill form** — nominal, kategori, dan catatan terisi otomatis dari teks struk
-- **Deteksi tipe** — slip gaji → pemasukan, struk belanja → pengeluaran
-- **Kategori otomatis** — berdasarkan kata kunci (makan, bensin, listrik, dll)
-
-### 🎨 Tampilan
-- **10 tema warna** — Blue, Indigo, Teal, Green, Amber, Rose, Graphite, Midnight, Obsidian, Neutral
-- **5 pilihan font** — System, Serif, Monospace, Rounded, Condensed
-- **Dark mode otomatis** — ikut pengaturan Android
-- **Fullscreen edge-to-edge** — konten sampai tepi layar termasuk notch
-- **Immersive mode** — status bar tersembunyi, swipe dari atas untuk muncul
-- **Splash screen** — logo + tagline dengan animasi fade
-
-### 🔒 Keamanan & Data
-- **100% lokal** — semua data tersimpan di perangkat, tidak ada server database
-- **Signature verification** — data lokal ditandatangani, anti-tamper
-- **Export JSON** — backup penuh kapan saja
-- **Export CSV** — buka di Excel / Google Sheets
-- **Privacy-first** — tidak ada analytics, tidak ada tracking
-
-### 📱 Android
-- **Adaptive icon** — otomatis mengikuti bentuk launcher HP (circle, squircle, dll)
-- **Kamera native** — permission otomatis
-- **File picker native** — pilih gambar via galeri Android
-- **Back button handler** — kembali ke halaman sebelumnya / keluar
-- **Portrait lock** — tidak rotate
-- **No zoom** — UI stabil, tidak bisa pinch zoom
-- **No overscroll** — tidak ada glow saat scroll mentok
+Semua data disimpan di HP. Gak ada server, gak ada login, gak ada tracking.
 
 ---
 
-## 🏗️ Arsitektur
+## Fitur
+
+**Keuangan**
+- Catat pemasukan & pengeluaran, ada kategori + catatan
+- Beberapa akun dalam satu app (pribadi, usaha, dll)
+- Target tabungan dengan progress bar dan riwayat setor
+- Anggaran bulanan
+- Statistik: pengeluaran per kategori + arus kas 7 hari terakhir
+- Kalender transaksi harian
+- Export JSON (backup) dan CSV (buat Excel)
+
+**Scan struk**
+- Foto struk atau slip gaji pakai kamera, atau upload dari galeri
+- Nominal, kategori, dan catatan keisi otomatis dari hasil OCR
+- Slip gaji kedeteksi sebagai pemasukan, struk belanja sebagai pengeluaran
+
+**Tampilan**
+- 10 tema warna
+- 5 pilihan font
+- Dark mode ikut settingan Android
+- Fullscreen edge-to-edge, aman di notch
+- Splash screen
+- Adaptive icon (bentuk ikon ikut launcher HP)
+
+**Android**
+- Tombol back berfungsi (kembali / keluar)
+- Kamera & file picker native
+- Terkunci portrait, gak bisa zoom
+- Gak ada overscroll glow
+
+---
+
+## Install APK
+
+1. Buka tab [Releases](../../releases)
+2. Unduh `app-debug.apk`
+3. Di HP: Settings → Security → izinkan install dari File Manager / browser
+4. Tap APK → Install
+
+Minimal Android 7.0. Adaptive icon butuh Android 8+, dark mode otomatis butuh Android 10+.
+
+---
+
+## Yang perlu diketahui
+
+- Data cuma ada di HP. Uninstall atau clear data = hilang. Backup pakai Export JSON.
+- Scan struk butuh internet (manggil OCR.space).
+- OCR kadang salah baca angka. Cek ulang nominal sebelum simpan.
+- Belum ada sync antar perangkat.
+- Belum ada login — ini sengaja, biar simpel.
+
+---
+
+## Tech stack
+
+| Bagian | Pakai apa |
+|--------|-----------|
+| Frontend | HTML, CSS, vanilla JS |
+| Storage | localStorage + signature |
+| OCR proxy | Cloudflare Worker |
+| OCR engine | OCR.space API |
+| Wrapper | Android WebView |
+| Build | Gradle + GitHub Actions |
+
+Alurnya:
