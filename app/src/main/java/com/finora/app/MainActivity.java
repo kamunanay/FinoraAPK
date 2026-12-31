@@ -1,8 +1,11 @@
 package com.finora.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -14,11 +17,15 @@ import android.view.WindowManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -26,8 +33,14 @@ import androidx.core.view.WindowInsetsControllerCompat;
 public class MainActivity extends Activity {
 
     private WebView webView;
+    private View splashView;
+    private FrameLayout root;
+    private boolean splashHidden = false;
     private ValueCallback<Uri[]> filePathCallback;
+    private PermissionRequest pendingPermissionRequest;
+
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int CAMERA_PERMISSION_REQUEST = 1002;
     private static final String URL = "https://kamunanay.github.io/Finora/";
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -53,13 +66,31 @@ public class MainActivity extends Activity {
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
+        root = new FrameLayout(this);
+        root.setLayoutParams(new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        root.setBackgroundColor(Color.parseColor("#007aff"));
+
         webView = new WebView(this);
         webView.setBackgroundColor(isDarkMode() ? Color.parseColor("#1c1c1e") : Color.parseColor("#eef3fb"));
-        setContentView(webView);
+        root.addView(webView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+
+        splashView = getLayoutInflater().inflate(R.layout.activity_splash, root, false);
+        root.addView(splashView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+
+        setContentView(root);
 
         hideSystemBars();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             WebView.setWebContentsDebuggingEnabled(true);
         }
 
@@ -75,9 +106,14 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " FinoraApp/1.0");
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        }
+
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
@@ -93,12 +129,29 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 return true;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                hideSplash();
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    hideSplash();
+                }
+            }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
-                request.grant(request.getResources());
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        handleWebPermission(request);
+                    }
+                });
             }
 
             @Override
@@ -125,7 +178,63 @@ public class MainActivity extends Activity {
             webView.loadUrl(URL);
         } else {
             webView.restoreState(savedInstanceState);
+            hideSplash();
         }
+    }
+
+    private void handleWebPermission(PermissionRequest request) {
+        String[] resources = request.getResources();
+        boolean needsCamera = false;
+        for (String r : resources) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) {
+                needsCamera = true;
+                break;
+            }
+        }
+
+        if (needsCamera) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED) {
+                request.grant(resources);
+            } else {
+                pendingPermissionRequest = request;
+                ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.CAMERA},
+                    CAMERA_PERMISSION_REQUEST);
+            }
+        } else {
+            request.grant(resources);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CAMERA_PERMISSION_REQUEST && pendingPermissionRequest != null) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                pendingPermissionRequest.grant(pendingPermissionRequest.getResources());
+            } else {
+                pendingPermissionRequest.deny();
+            }
+            pendingPermissionRequest = null;
+        }
+    }
+
+    private void hideSplash() {
+        if (splashHidden || splashView == null) return;
+        splashHidden = true;
+        splashView.animate()
+            .alpha(0f)
+            .setDuration(400)
+            .withEndAction(new Runnable() {
+                @Override
+                public void run() {
+                    if (splashView != null) {
+                        splashView.setVisibility(View.GONE);
+                    }
+                }
+            })
+            .start();
     }
 
     private boolean isDarkMode() {
