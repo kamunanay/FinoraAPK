@@ -6,4 +6,5 @@
     <color name="black">#000000</color>
     <color name="bg_light">#eef3fb</color>
     <color name="bg_dark">#1c1c1e</color>
+    <color name="ic_launcher_background">#006dfc</color>
 </resources>
